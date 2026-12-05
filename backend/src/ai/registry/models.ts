@@ -1,5 +1,5 @@
 
-import type { AIModel } from "../types/model";
+import type { AIModel } from "../types/model.js";
 
 // Registro central de modelos de LUCRAC CORE.
 // Los modelos se añadirán cuando sus proveedores estén configurados
