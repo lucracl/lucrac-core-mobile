@@ -2,7 +2,7 @@
 import type {
   AIModel,
   ModelCapability
-} from "../types/model";
+} from "../types/model.js";
 
 export interface RoutingRequest {
   requiredCapabilities: ModelCapability[];
