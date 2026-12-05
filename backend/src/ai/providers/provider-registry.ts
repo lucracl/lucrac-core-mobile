@@ -1,11 +1,11 @@
 
 import type {
   AIProviderAdapter
-} from "../types/provider";
+} from "../types/provider.js";
 
 import type {
   AIProvider
-} from "../types/model";
+} from "../types/model.js";
 
 const providers = new Map<
   AIProvider,
