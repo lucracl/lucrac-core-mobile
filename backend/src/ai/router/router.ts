@@ -2,16 +2,16 @@
 import type {
   AIMessage,
   AIResponse
-} from "../types/provider";
+} from "../types/provider.js";
 
 import type {
   ModelCapability,
   AIProvider
-} from "../types/model";
+} from "../types/model.js";
 
-import { getEnabledModels } from "../registry/models";
-import { getProvider } from "../providers/provider-registry";
-import { selectBestModel } from "./selector";
+import { getEnabledModels } from "../registry/models.js";
+import { getProvider } from "../providers/provider-registry.js";
+import { selectBestModel } from "./selector.js";
 
 export interface ChatRequest {
   messages: AIMessage[];
