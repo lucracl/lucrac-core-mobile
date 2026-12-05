@@ -46,6 +46,9 @@ export interface AIModel {
   name: string;
   provider: AIProvider;
 
+  // Identificador exacto que utiliza la API del proveedor.
+  providerModelId: string;
+
   capabilities: ModelCapability[];
   modalities: ModelModality[];
 
