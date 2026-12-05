@@ -2,7 +2,7 @@
 import type {
   AIProvider,
   AIModel
-} from "./model";
+} from "./model.js";
 
 export type MessageRole =
   | "system"
