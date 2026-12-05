@@ -5,12 +5,13 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "LUCRAC_CORE_MOBILE_FASE1.zip"
+      - "LUCRAC_CORE_MOBILE_GITHUB_READY.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Descargar proyecto
@@ -36,7 +37,7 @@ jobs:
       - name: Extraer proyecto
         run: |
           mkdir extracted
-          unzip LUCRAC_CORE_MOBILE_FASE1.zip -d extracted
+          unzip LUCRAC_CORE_MOBILE_GITHUB_READY.zip -d extracted
           CONFIG=$(find extracted -name capacitor.config.json -print -quit)
           if [ -z "$CONFIG" ]; then
             echo "No se encontró capacitor.config.json"
@@ -49,7 +50,19 @@ jobs:
         run: npm install
 
       - name: Crear plataforma Android
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Aplicar icono oficial LUCRAC CORE
+        run: |
+          if [ ! -f scripts/apply-android-icons.sh ]; then
+            echo "ERROR: No se encontró el script de iconos"
+            exit 1
+          fi
+          chmod +x scripts/apply-android-icons.sh
+          bash scripts/apply-android-icons.sh
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
@@ -58,10 +71,11 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: LUCRAC-CORE-MOBILE-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
