@@ -124,7 +124,7 @@ export class GeminiAdapter implements AIProviderAdapter {
       );
     }
 
-    return {
+        return {
       provider: "google",
       modelId: request.model.id,
       content,
@@ -132,4 +132,4 @@ export class GeminiAdapter implements AIProviderAdapter {
       outputTokens: data.usageMetadata?.candidatesTokenCount
     };
   }
-      }
+}
