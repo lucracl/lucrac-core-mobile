@@ -1,3 +1,4 @@
+
 import type { IncomingMessage } from "node:http";
 
 export class JsonBodyError extends Error {
@@ -12,9 +13,11 @@ export class JsonBodyError extends Error {
   }
 }
 
+const DEFAULT_MAX_BODY_BYTES = 5 * 1024 * 1024;
+
 export async function readJsonBody<T = unknown>(
   req: IncomingMessage,
-  maxBytes = 1_048_576
+  maxBytes = DEFAULT_MAX_BODY_BYTES
 ): Promise<T> {
   const chunks: Buffer[] = [];
   let totalBytes = 0;
