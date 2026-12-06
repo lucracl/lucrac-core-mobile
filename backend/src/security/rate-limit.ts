@@ -6,7 +6,7 @@ interface RateLimitEntry {
 
 const requests = new Map<string, RateLimitEntry>();
 
-let operations = 0;
+const MAX_TRACKED_KEYS = 10_000;
 
 export function checkRateLimit(
   key: string,
@@ -16,18 +16,41 @@ export function checkRateLimit(
   allowed: boolean;
   retryAfterSeconds: number;
 } {
-  const now = Date.now();
+  if (
+    !key.trim() ||
+    !Number.isInteger(maxRequests) ||
+    maxRequests < 1 ||
+    !Number.isFinite(windowMs) ||
+    windowMs <= 0
+  ) {
+    throw new Error("Parámetros de rate limit inválidos.");
+  }
 
+  const now = Date.now();
   let entry = requests.get(key);
 
   if (!entry || now >= entry.resetAt) {
+    if (!entry && requests.size >= MAX_TRACKED_KEYS) {
+      for (const [storedKey, storedEntry] of requests) {
+        if (now >= storedEntry.resetAt) {
+          requests.delete(storedKey);
+        }
+      }
+
+      if (requests.size >= MAX_TRACKED_KEYS) {
+        return {
+          allowed: false,
+          retryAfterSeconds: 1
+        };
+      }
+    }
+
     entry = {
       count: 1,
       resetAt: now + windowMs
     };
 
     requests.set(key, entry);
-
   } else if (entry.count >= maxRequests) {
     return {
       allowed: false,
@@ -36,24 +59,12 @@ export function checkRateLimit(
         Math.ceil((entry.resetAt - now) / 1000)
       )
     };
-
   } else {
     entry.count++;
-  }
-
-  operations++;
-
-  // Limpiar registros vencidos periódicamente
-  if (operations % 100 === 0) {
-    for (const [storedKey, storedEntry] of requests) {
-      if (now >= storedEntry.resetAt) {
-        requests.delete(storedKey);
-      }
-    }
   }
 
   return {
     allowed: true,
     retryAfterSeconds: 0
   };
-      }
+}
